@@ -1,6 +1,6 @@
 # T-ColorKit
 
-[简体中文](./README.md) · English　|　**[Try it]([./index.html](https://tgiroonel.github.io/T-ColorKit/))**
+[简体中文](./README.md) · English　|　**[Try it](https://tgiroonel.github.io/T-ColorKit/)**
 
 T-ColorKit is a dependency-free color editor for the web. Choose a solid color, edit multi-stop gradients, or build a palette from a base color. One API returns a CSS `background` value for every mode.
 
