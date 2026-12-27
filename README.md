@@ -1,6 +1,6 @@
 # T-ColorKit
 
-简体中文 · [English](./README.en.md)　|　**[快速体验]([./index.html](https://tgiroonel.github.io/T-ColorKit/))**
+简体中文 · [English](./README.en.md)　|　**[快速体验](https://tgiroonel.github.io/T-ColorKit/)**
 
 T-ColorKit 是一个零运行时依赖的网页颜色编辑器。用同一套 API 选择纯色、编辑多色标渐变，或根据基色生成配色方案。返回值可以直接用于 CSS `background`。
 
