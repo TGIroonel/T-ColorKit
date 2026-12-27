@@ -1,0 +1,22 @@
+#mode{margin:2px 0 8px}
+#mode button{height:24px;font-size:12px}
+#cmyk{display:grid;gap:6px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#cmyk .scrub{padding:0 4px;font-size:11px}
+#cmyk .readout,#cmyk input{width:25px;font-size:12px}
+#C{--tone:#00bddd}#M{--tone:#eb4194}#Y{--tone:#ebb921}#K{--tone:#232233}
+.canvas{position:relative;margin-top:12px;overflow:hidden}
+#surface,#overlay{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
+#overlay{position:absolute;inset:0;pointer-events:none}
+#hint{margin:auto}
+.heading{justify-content:space-between;font-weight:600;margin:18px 0 10px}
+select{font-weight:400;font-size:12px;border:1px solid var(--edge);border-radius:7px;padding:5px 6px}
+#matches,#cards{display:grid;gap:6px}
+#matches{grid-auto-flow:column;grid-auto-columns:1fr}
+#matches button{height:62px}
+#cards{grid-template-columns:repeat(6,1fr)}
+#cards button{aspect-ratio:1;height:auto;border:1px solid #0001}
+#cards.web{grid-template-columns:repeat(12,1fr);gap:3px;max-height:196px;overflow:auto;padding:4px;overscroll-behavior:contain}
+#cards.web button{min-width:0;width:100%;border-radius:4px}
+#cards.web button:hover{outline-offset:0}
+#palette button:hover{outline:2px solid var(--ink);outline-offset:1px}
+#palette p{font-size:12px;color:var(--sub);text-align:center;margin:16px 0}

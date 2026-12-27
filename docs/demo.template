@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>T-ColorKit</title>
+  <style>
+    * { box-sizing:border-box }
+    body { margin:0; background:#f7f8fb; font-family:Arial,sans-serif }
+    main { min-height:100vh; min-height:100svh; display:flex; align-items:center; justify-content:center; gap:clamp(28px,6vw,108px); padding:68px 32px }
+    h1 { margin:0; font-size:clamp(48px,8.3vw,142px); font-weight:800; letter-spacing:-.065em; line-height:1.2; white-space:nowrap; padding:0 .09em .04em 0; color:#52c5e8 }
+    #language { position:absolute; top:18px; right:clamp(14px,3vw,40px); display:flex; padding:3px; border:1px solid #e2e4ed; border-radius:11px; background:#eef0f6 }
+    #language button { cursor:pointer; border:0; border-radius:8px; min-height:32px; padding:0 13px; font:500 13px system-ui,sans-serif; background:none; color:#60657a }
+    #language button:hover { color:#5140bf }
+    #language button[aria-pressed=true] { background:white; color:#312e52; box-shadow:0 1px 4px #24204816 }
+    #language button:focus-visible { outline:2px solid #7862ec; outline-offset:2px }
+    #picker { width:min(100%,354px); flex-shrink:0 }
+    @media(max-width:850px){
+      main {flex-direction:column; padding:78px 12px 24px; gap:22px}
+      h1 {font-size:clamp(42px,14vw,72px)}
+    }
+  </style>
+</head>
+<body>
+  <div id="language" role="group" aria-label="语言">
+    <button type="button" lang="zh-CN" aria-pressed="true">中文</button>
+    <button type="button" lang="en" aria-pressed="false">English</button>
+  </div>
+  <main><h1>T-ColorKit</h1><div id="picker"></div></main>
+  <script>/* bundle */</script>
+  <script>
+    const text = document.querySelector('h1')
+    TColorKit.create('#picker', {
+      color: '#52C5E8',
+      onChange({css}) {
+        text.style.background = css
+        text.style.backgroundClip = 'text'
+        text.style.webkitBackgroundClip = 'text'
+        text.style.color = 'transparent'
+      }
+    })
+    // Only the demo ships these translations. Keep a single editor and its state.
+    const root = document.querySelector('#picker > div').shadowRoot
+    const language = document.getElementById('language')
+    const words = {
+      '纯色':'Solid', '渐变':'Gradient', '配色':'Palette', '屏幕取色':'Pick a screen color',
+      '线性':'Linear', '径向':'Radial', '自由':'Freeform', '角度':'Angle', '比例':'Ratio', '位置':'Position',
+      '反向渐变':'Reverse gradient', '在最大间隔添加色标':'Add a stop in the largest gap', '删除色标':'Delete stop',
+      '单击添加色标，拖动定位，Delete 删除':'Click to add a stop, drag to move, press Delete to remove',
+      '色标位置':'Stop position', '长宽比 %':'Aspect ratio %', '角度 °':'Angle °', '完成':'Done',
+      '配色基色':'Base color', '锚点颜色':'Anchor color', '色标颜色':'Stop color',
+      '十六进制颜色':'Hex color', '复制 HEX':'Copy HEX', '复制 CSS':'Copy CSS', '已复制':'Copied',
+      '请手动复制':'Copy manually', '请输入 3、4、6 或 8 位 HEX':'Enter 3, 4, 6 or 8 hex digits',
+      '白色':'White', '黑色':'Black', '透明':'Transparent', '饱和度 / 明度':'Saturation / Brightness',
+      '色相':'Hue', '饱和度':'Saturation', '透明度':'Opacity',
+      '左右拖动 · 双击输入 · Shift 加速 · Alt 微调':'Drag to adjust · Double-click to type · Shift: fast · Alt: fine',
+      '添加点':'Add point', '绘制线':'Draw line', '删除所选点或线':'Delete selected point or line',
+      '导出 1536 × 768 PNG':'Export 1536 × 768 PNG', '拖动绘线 · 拖圆点移动':'Drag to draw or move a dot',
+      '单击加点 · 拖圆点移动':'Click to add · Drag to move', '配色规则':'Harmony', '色系':'Collection',
+      '预设色卡':'Swatches', '单击设为当前色 · 右键复制色值':'Click to apply · Right-click to copy',
+      '互补色':'Complementary', '类似色':'Analogous', '三角配色':'Triadic', '分割互补':'Split complementary',
+      '矩形配色':'Rectangular', '正方形':'Square', '马卡龙':'Macaron', '莫兰迪':'Morandi', '中国传统色':'Traditional Chinese',
+      '互联网':'Digital brands', '自然大地':'Earth tones', '中性灰':'Neutral grays', 'Web 安全色':'Web-safe colors',
+      '玉红':'Jade red', '朱红':'Vermilion', '橘黄':'Tangerine', '金黄':'Golden yellow', '茉莉黄':'Jasmine yellow',
+      '竹青':'Bamboo green', '青碧':'Turquoise', '海青':'Sea green', '群青':'Ultramarine', '黛蓝':'Indigo',
+      '桔梗紫':'Bellflower purple', '漆黑':'Lacquer black'
+    }
+    // Option labels may change, but the editor uses the original values as keys.
+    for (const option of root.querySelectorAll('option')) option.value = option.textContent
+    const styles = document.createElement('style')
+    styles.textContent = `:host([lang=en]) .controls>span { padding:0 1px; gap:1px }
+      :host([lang=en]) .duo .scrub { padding:0 5px }
+      :host([lang=en]) #hint { font-size:10px; text-align:center }
+      :host([lang=en]) #count { font-size:10px }
+      :host([lang=en]) .heading { font-size:12px; gap:4px }
+      :host([lang=en]) select { max-width:66% }`
+    root.append(styles)
+    const original = new WeakMap()
+    function translate(value) {
+      const key = value.trim()
+      if (Object.hasOwn(words,key)) return value.replace(key,words[key])
+      return value.replace(/^(\d+) 个色标 · 单击色带添加$/, '$1 stops · Click strip to add')
+        .replace(/^色标 (\d+) · (\d+%) · 单击调色$/, 'Stop $1 · $2 · Click to edit')
+        .replace(/^(.+?)(?=\s+(?:›|#))/, name=>words[name] || name)
+    }
+    function localize(node,attr) {
+      const value = attr ? node.getAttribute(attr) : node.data
+      if (!value || !/[\u4e00-\u9fff]/.test(value)) return
+      const changed = translate(value)
+      if (changed === value) return
+      const saved = original.get(node) || {}
+      saved[attr] = value; original.set(node,saved)
+      if (attr) node.setAttribute(attr,changed)
+      else node.data=changed
+    }
+    const attributes=['title','aria-label']
+    function visit(node,english) {
+      if (node.nodeType!==1 && node.nodeType!==3) return
+      if (node.nodeName==='STYLE' || node.nodeName==='svg') return
+      if (english) {
+        if (node.nodeType===3) localize(node,'')
+        else for (const attr of attributes) localize(node,attr)
+      } else {
+        for (const [attr,source] of Object.entries(original.get(node)||{})) {
+          if (!attr) node.data=source
+          else if(node.hasAttribute(attr))node.setAttribute(attr,source)
+        }
+        original.delete(node)
+      }
+      for (const child of node.childNodes) visit(child,english)
+    }
+    // Watch only newly rendered text, stops and tooltips while English is active.
+    const observer=new MutationObserver(records=>{
+      for (const record of records) {
+        if (record.type==='attributes') localize(record.target,record.attributeName)
+        else for (const child of record.addedNodes) visit(child,true)
+      }
+    })
+    function choose(lang) {
+      observer.disconnect()
+      const english=lang==='en'
+      document.documentElement.lang=root.host.lang=lang
+      language.setAttribute('aria-label',english?'Language':'语言')
+      for (const button of language.children) button.setAttribute('aria-pressed',String(button.lang===lang))
+      visit(root.querySelector('section'),english)
+      if (english) observer.observe(root,{subtree:true,childList:true,attributeFilter:attributes})
+    }
+    const preference='t-colorkit.demo.lang'
+    let initial='zh-CN'
+    try { if (localStorage.getItem(preference)==='en') initial='en' } catch {}
+    choose(initial)
+    for (const button of language.children) button.onclick=()=>{
+      choose(button.lang)
+      try { localStorage.setItem(preference,button.lang) } catch {}
+    }
+  </script>
+</body>
+</html>

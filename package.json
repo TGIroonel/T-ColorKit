@@ -1,0 +1,33 @@
+{
+  "name": "t-colorkit",
+  "version": "1.0.1",
+  "description": "T-ColorKit — dependency-free color, gradient and palette editor for the web",
+  "keywords": ["color-picker", "gradient-editor", "palette", "typescript"],
+  "type": "module",
+  "main": "./dist/t-colorkit.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/t-colorkit.js"
+    },
+    "./min": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/t-colorkit.min.js"
+    }
+  },
+  "files": [
+    "dist", "README.en.md", "index.html", "docs/*.png"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "npm run build && node --test tests/editor.test.mjs",
+    "demo": "vite --open"
+  },
+  "devDependencies": {
+    "playwright-core": "1.49.1",
+    "terser": "^5.39.0",
+    "typescript": "5.5.4",
+    "vite": "5.4.21"
+  }
+}
